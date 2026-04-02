@@ -17,6 +17,25 @@ const vt323 = VT323({
 export const metadata: Metadata = {
   title: "~*~ The Render Pool ~*~ CRT Screenshot Maker ~*~",
   description: "Drop your screenshot into an old-school CRT monitor. Inspired by Tropical Virtual.",
+  openGraph: {
+    title: "The Render Pool - CRT Screenshot Maker",
+    description: "Drop your screenshot into an old-school CRT monitor. Inspired by Tropical Virtual.",
+    images: [
+      {
+        url: "/crt-og.png",
+        width: 1200,
+        height: 630,
+        alt: "The Render Pool CRT Screenshot Maker",
+      },
+    ],
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "The Render Pool - CRT Screenshot Maker",
+    description: "Drop your screenshot into an old-school CRT monitor. Inspired by Tropical Virtual.",
+    images: ["/crt-og.png"],
+  },
 };
 
 export default function RootLayout({
