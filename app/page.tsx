@@ -80,6 +80,29 @@ export default function Home() {
     draw();
   }, [draw]);
 
+  // Native touch handler: prevent scroll only when touching inside the CRT screen
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas || !frameImg) return;
+
+    const handler = (e: TouchEvent) => {
+      if (!userImg) return;
+      const touch = e.touches[0];
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      const x = (touch.clientX - rect.left) * scaleX;
+      const y = (touch.clientY - rect.top) * scaleY;
+      const screen = getScreenRect(frameImg.naturalWidth, frameImg.naturalHeight);
+      if (x >= screen.x && x <= screen.x + screen.w && y >= screen.y && y <= screen.y + screen.h) {
+        e.preventDefault();
+      }
+    };
+
+    canvas.addEventListener("touchstart", handler, { passive: false });
+    return () => canvas.removeEventListener("touchstart", handler);
+  }, [frameImg, userImg, getScreenRect]);
+
   const handleFile = useCallback((file: File) => {
     if (!file.type.startsWith("image/")) return;
     const reader = new FileReader();
@@ -114,28 +137,40 @@ export default function Home() {
     [handleFile]
   );
 
+  // Check if a point (in client coords) is inside the CRT screen area
+  const isInsideScreen = useCallback(
+    (clientX: number, clientY: number) => {
+      const canvas = canvasRef.current;
+      if (!canvas || !frameImg) return false;
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      const x = (clientX - rect.left) * scaleX;
+      const y = (clientY - rect.top) * scaleY;
+      const screen = getScreenRect(frameImg.naturalWidth, frameImg.naturalHeight);
+      return x >= screen.x && x <= screen.x + screen.w && y >= screen.y && y <= screen.y + screen.h;
+    },
+    [frameImg, getScreenRect]
+  );
+
   const onPointerDown = useCallback(
     (e: React.PointerEvent) => {
       if (!userImg || !canvasRef.current) return;
-      const canvas = canvasRef.current;
-      const rect = canvas.getBoundingClientRect();
-      const scaleX = canvas.width / rect.width;
-      const x = (e.clientX - rect.left) * scaleX;
-      const y = (e.clientY - rect.top) * scaleX;
-      if (!frameImg) return;
-      const screen = getScreenRect(frameImg.naturalWidth, frameImg.naturalHeight);
-      if (x >= screen.x && x <= screen.x + screen.w && y >= screen.y && y <= screen.y + screen.h) {
+      if (isInsideScreen(e.clientX, e.clientY)) {
+        e.preventDefault();
         setDragStart({ x: e.clientX, y: e.clientY });
         setDragStartOffset({ ...offset });
-        canvas.setPointerCapture(e.pointerId);
+        canvasRef.current.setPointerCapture(e.pointerId);
       }
+      // If not inside screen, do nothing — let the browser handle scroll
     },
-    [userImg, frameImg, offset, getScreenRect]
+    [userImg, offset, isInsideScreen]
   );
 
   const onPointerMove = useCallback(
     (e: React.PointerEvent) => {
       if (!dragStart || !canvasRef.current) return;
+      e.preventDefault();
       const canvas = canvasRef.current;
       const rect = canvas.getBoundingClientRect();
       const scaleX = canvas.width / rect.width;
@@ -234,6 +269,7 @@ export default function Home() {
           <canvas
             ref={canvasRef}
             className="w-full h-auto cursor-grab active:cursor-grabbing"
+            style={{ touchAction: "auto" }}
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}
