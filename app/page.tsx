@@ -4,10 +4,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import WaterBackground from "./water-bg";
 
 const SCREEN = {
-  left: 0.105,
-  top: 0.065,
-  right: 0.89,
-  bottom: 0.55,
+  left: 0.095,
+  top: 0.035,
+  right: 0.9,
+  bottom: 0.56,
 };
 
 const MARQUEE_TEXT = "\u2605 Welcome to The Render Pool \u2605 Drop your screenshot into the CRT \u2605 Inspired by Tropical Virtual \u2605 Best viewed in Netscape Navigator 4.0 \u2605 You are visitor #000420 \u2605 ";
